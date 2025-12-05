@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casino Royale Friends</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        h1, h2, .casino-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Slot Machine Animation */
+        .slot-reel {
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .spinning {
+            animation: slotSpin 0.2s infinite linear;
+        }
+        @keyframes slotSpin {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100px); }
+        }
+
+        /* Roulette Animation */
+        .roulette-wheel {
+            transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1);
+            background: conic-gradient(
+                #ef4444 0deg 9.7deg, 
+                #000000 9.7deg 19.4deg, 
+                #ef4444 19.4deg 29.1deg, 
+                #000000 29.1deg 38.8deg, 
+                #ef4444 38.8deg 48.5deg, 
+                #000000 48.5deg 58.2deg, 
+                #ef4444 58.2deg 67.9deg, 
+                #000000 67.9deg 77.6deg, 
+                #ef4444 77.6deg 87.3deg, 
+                #000000 87.3deg 97deg, 
+                #ef4444 97deg 106.7deg, 
+                #000000 106.7deg 116.4deg, 
+                #ef4444 116.4deg 126.1deg, 
+                #000000 126.1deg 135.8deg, 
+                #ef4444 135.8deg 145.5deg, 
+                #000000 145.5deg 155.2deg, 
+                #ef4444 155.2deg 164.9deg, 
+                #000000 164.9deg 174.6deg, 
+                #22c55e 174.6deg 184.3deg, /* Green 0 */
+                #000000 184.3deg 194deg, 
+                #ef4444 194deg 203.7deg, 
+                #000000 203.7deg 213.4deg, 
+                #ef4444 213.4deg 223.1deg, 
+                #000000 223.1deg 232.8deg, 
+                #ef4444 232.8deg 242.5deg, 
+                #000000 242.5deg 252.2deg, 
+                #ef4444 252.2deg 261.9deg, 
+                #000000 261.9deg 271.6deg, 
+                #ef4444 271.6deg 281.3deg, 
+                #000000 281.3deg 291deg, 
+                #ef4444 291deg 300.7deg, 
+                #000000 300.7deg 310.4deg, 
+                #ef4444 310.4deg 320.1deg, 
+                #000000 320.1deg 329.8deg, 
+                #ef4444 329.8deg 339.5deg, 
+                #000000 339.5deg 349.2deg, 
+                #ef4444 349.2deg 360deg
+            );
+            border-radius: 50%;
+        }
+
+        /* Gold Gradient Text */
+        .text-gold {
+            background: linear-gradient(to bottom, #fbfbfb 0%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .btn-action {
+            background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+            box-shadow: 0 4px 0 #92400e;
+        }
+        .btn-action:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .chip {
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 2px 2px 5px rgba(0,0,0,0.3);
+            border: 2px dashed rgba(255,255,255,0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-hidden">
+
+    <!-- Background Elements -->
+    <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none z-0">
+        <div class="absolute top-10 left-10 text-9xl">♠️</div>
+        <div class="absolute bottom-10 right-10 text-9xl">♥️</div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[20rem]">♦️</div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10 bg-slate-900 border-b border-amber-600/30 p-4 shadow-lg">
+        <div class="flex justify-between items-center max-w-md mx-auto">
+            <div class="flex items-center gap-2">
+                <i data-lucide="crown" class="text-amber-400 w-6 h-6"></i>
+                <span class="font-bold text-lg casino-font text-gold tracking-wider">ROYALE</span>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
+                <div class="w-6 h-6 rounded-full bg-amber-500 border-2 border-white flex items-center justify-center text-xs font-bold text-slate-900">$</div>
+                <span id="global-balance" class="font-mono text-amber-400 font-bold">1000</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-grow p-4 overflow-y-auto pb-24 max-w-md mx-auto w-full">
+        
+        <!-- Welcome / Name Screen -->
+        <div id="screen-welcome" class="flex flex-col items-center justify-center h-full space-y-6 animate-fade-in">
+            <div class="text-center space-y-2">
+                <h1 class="text-4xl text-amber-400 font-bold mb-2">Benvenuto</h1>
+                <p class="text-slate-400">Inserisci il tuo nome per iniziare</p>
+            </div>
+            <input type="text" id="username-input" placeholder="Il tuo nome..." class="w-full bg-slate-800 border border-slate-600 rounded-xl p-4 text-center text-xl focus:border-amber-500 focus:outline-none transition-colors">
+            <button onclick="app.startGame()" class="btn-action w-full py-4 rounded-xl text-slate-900 font-bold text-xl uppercase tracking-wider">Entra nel Casino</button>
+        </div>
+
+        <!-- Lobby Screen -->
+        <div id="screen-lobby" class="hidden space-y-6">
+            <div class="text-center mb-6">
+                <p class="text-slate-400 text-sm">Giocatore</p>
+                <h2 id="display-name" class="text-2xl font-bold text-white casino-font">Ospite</h2>
+            </div>
+
+            <div class="grid gap-4">
+                <!-- Slot Machine Card -->
+                <button onclick="app.navTo('slots')" class="group relative overflow-hidden bg-gradient-to-br from-purple-900 to-slate-900 border border-purple-500/30 p-6 rounded-2xl shadow-xl text-left transition-all hover:scale-[1.02]">
+                    <div class="absolute right-0 top-0 opacity-20 transform translate-x-4 -translate-y-4">
+                        <i data-lucide="cherry" class="w-32 h-32 text-purple-400"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <h3 class="text-2xl font-bold text-purple-200 mb-1 casino-font">Lucky Slots</h3>
+                        <p class="text-purple-400 text-sm">Moltiplicatore fino a 50x</p>
+                        <div class="mt-4 inline-flex items-center gap-2 text-white bg-purple-600/50 px-3 py-1 rounded-lg text-sm">
+                            Gioca ora <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Roulette Card -->
+                <button onclick="app.navTo('roulette')" class="group relative overflow-hidden bg-gradient-to-br from-green-900 to-slate-900 border border-green-500/30 p-6 rounded-2xl shadow-xl text-left transition-all hover:scale-[1.02]">
+                    <div class="absolute right-0 top-0 opacity-20 transform translate-x-4 -translate-y-4">
+                        <i data-lucide="disc" class="w-32 h-32 text-green-400"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <h3 class="text-2xl font-bold text-green-200 mb-1 casino-font">Roulette</h3>
+                        <p class="text-green-400 text-sm">Rosso, Nero o Numero Fortunato</p>
+                        <div class="mt-4 inline-flex items-center gap-2 text-white bg-green-600/50 px-3 py-1 rounded-lg text-sm">
+                            Gioca ora <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </button>
+
+                 <!-- Reset Money -->
+                 <div class="mt-8 bg-slate-800/50 p-4 rounded-xl border border-slate-700 text-center">
+                    <p class="text-slate-400 text-sm mb-2">Hai finito le fiches?</p>
+                    <button onclick="app.resetBalance()" class="text-amber-500 text-sm underline hover:text-amber-400">Richiedi Prestito Banca (Reset 1000)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slot Machine Game -->
+        <div id="screen-slots" class="hidden flex flex-col items-center">
+            <div class="bg-slate-800 p-2 rounded-xl mb-4 shadow-inner border border-slate-600 inline-block">
+                <span class="text-xs text-slate-400 uppercase tracking-widest px-2">Vincita Ultimo Giro</span>
+                <div id="slot-msg" class="text-center font-bold text-xl h-8 text-amber-400">-</div>
+            </div>
+
+            <!-- The Machine -->
+            <div class="bg-gradient-to-b from-purple-800 to-purple-900 p-4 rounded-t-3xl rounded-b-xl shadow-2xl border-4 border-purple-950 w-full max-w-sm relative">
+                <!-- Reels Container -->
+                <div class="bg-black p-4 rounded-lg border-4 border-yellow-600 shadow-[inset_0_0_20px_rgba(0,0,0,0.8)] flex justify-between gap-2 overflow-hidden h-32 relative">
+                    <!-- Payline -->
+                    <div class="absolute top-1/2 left-0 w-full h-1 bg-red-500/50 z-20 transform -translate-y-1/2 pointer-events-none"></div>
+                    
+                    <div id="reel-1" class="bg-white w-full rounded flex items-center justify-center text-4xl slot-reel z-10">🍒</div>
+                    <div id="reel-2" class="bg-white w-full rounded flex items-center justify-center text-4xl slot-reel z-10">🍋</div>
+                    <div id="reel-3" class="bg-white w-full rounded flex items-center justify-center text-4xl slot-reel z-10">🍇</div>
+                </div>
+
+                <!-- Controls -->
+                <div class="mt-6 flex flex-col gap-4">
+                    <div class="flex justify-between items-center bg-purple-950/50 p-3 rounded-lg">
+                        <span class="text-purple-200 text-sm">Puntata</span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="app.adjustBet('slots', -10)" class="w-8 h-8 rounded bg-purple-700 hover:bg-purple-600 flex items-center justify-center font-bold">-</button>
+                            <span id="slot-bet" class="font-mono text-xl w-12 text-center">10</span>
+                            <button onclick="app.adjustBet('slots', 10)" class="w-8 h-8 rounded bg-purple-700 hover:bg-purple-600 flex items-center justify-center font-bold">+</button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="app.spinSlots()" id="btn-spin-slots" class="btn-action w-full py-4 rounded-xl text-slate-900 font-bold text-2xl uppercase tracking-wider shadow-lg active:scale-95 transition-transform">
+                        GIRA!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Paytable -->
+            <div class="mt-6 w-full max-w-sm bg-slate-800/50 rounded-xl p-4 text-xs text-slate-400">
+                <h4 class="font-bold text-slate-300 mb-2 uppercase">Tabella Pagamenti</h4>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="flex justify-between"><span>💎💎💎</span> <span class="text-amber-400">50x</span></div>
+                    <div class="flex justify-between"><span>7️⃣7️⃣7️⃣</span> <span class="text-amber-400">20x</span></div>
+                    <div class="flex justify-between"><span>🔔🔔🔔</span> <span class="text-amber-400">10x</span></div>
+                    <div class="flex justify-between"><span>🍒🍒🍒</span> <span class="text-amber-400">5x</span></div>
+                    <div class="flex justify-between"><span>2x Simboli</span> <span class="text-amber-400">2x</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roulette Game -->
+        <div id="screen-roulette" class="hidden flex flex-col items-center w-full">
+            
+            <!-- Wheel Container -->
+            <div class="relative w-64 h-64 mb-8">
+                <!-- Arrow -->
+                <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-2 z-20">
+                    <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[20px] border-t-yellow-400 drop-shadow-lg"></div>
+                </div>
+                <!-- The Wheel -->
+                <div id="roulette-wheel" class="w-full h-full roulette-wheel border-8 border-yellow-700 shadow-2xl relative">
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-yellow-700 rounded-full z-10 border-4 border-yellow-600 flex items-center justify-center">
+                        <div class="w-2 h-2 bg-black rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Display -->
+            <div id="roulette-result" class="mb-4 h-8 font-bold text-xl text-amber-400 uppercase tracking-wider animate-pulse">
+                Fai la tua puntata
+            </div>
+
+            <!-- Betting Table -->
+            <div class="w-full max-w-md bg-green-800 p-4 rounded-xl border-4 border-green-900 shadow-xl">
+                
+                <!-- Chips Selector -->
+                <div class="flex justify-center gap-4 mb-4">
+                    <button onclick="app.setRouletteChip(10)" class="chip w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center font-bold text-xs hover:scale-110 transition-transform ring-offset-2 ring-offset-green-800 focus:ring-2 focus:ring-white">10</button>
+                    <button onclick="app.setRouletteChip(50)" class="chip w-12 h-12 rounded-full bg-red-600 flex items-center justify-center font-bold text-xs hover:scale-110 transition-transform ring-offset-2 ring-offset-green-800 focus:ring-2 focus:ring-white">50</button>
+                    <button onclick="app.setRouletteChip(100)" class="chip w-12 h-12 rounded-full bg-black flex items-center justify-center font-bold text-xs hover:scale-110 transition-transform ring-offset-2 ring-offset-green-800 focus:ring-2 focus:ring-white border border-white/20">100</button>
+                </div>
+                <div class="text-center text-xs text-green-200 mb-4">Fiches selezionata: <span id="selected-chip-display" class="font-bold text-white">10</span></div>
+
+                <!-- Board -->
+                <div class="grid grid-cols-12 gap-1 mb-4">
+                    <!-- 0 -->
+                    <button onclick="app.placeBet('number', 0)" class="col-span-12 bg-green-600 hover:bg-green-500 text-white font-bold p-2 rounded h-10 flex items-center justify-center relative group">
+                        0
+                        <span class="absolute right-2 text-[10px] bg-white text-green-900 px-1 rounded hidden group-hover:block" id="bet-on-0">0</span>
+                    </button>
+                    
+                    <!-- 1-12 Simplified Row -->
+                    <button onclick="app.placeBet('color', 'red')" class="col-span-6 bg-red-600 hover:bg-red-500 text-white font-bold py-4 rounded relative group">
+                        ROSSO (x2)
+                        <span class="absolute top-1 right-1 text-xs bg-black/50 px-1 rounded hidden" id="bet-on-red">0</span>
+                    </button>
+                    <button onclick="app.placeBet('color', 'black')" class="col-span-6 bg-black hover:bg-gray-800 text-white font-bold py-4 rounded border border-gray-600 relative group">
+                        NERO (x2)
+                        <span class="absolute top-1 right-1 text-xs bg-white/50 px-1 rounded hidden" id="bet-on-black">0</span>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                    <input type="number" id="specific-number" placeholder="0-36" min="0" max="36" class="bg-green-900 text-white text-center rounded border border-green-600 focus:outline-none">
+                    <button onclick="app.placeBet('specific')" class="col-span-2 bg-green-700 hover:bg-green-600 text-green-100 text-sm py-2 rounded border border-green-500 relative">
+                        Punta su Numero (x35)
+                        <span class="absolute top-1 right-1 text-xs bg-yellow-500 text-black px-1 rounded hidden" id="bet-on-specific">0</span>
+                    </button>
+                </div>
+
+                <div class="flex justify-between items-center bg-green-900/50 p-2 rounded mb-2">
+                    <span class="text-xs text-green-200">Puntata Totale: <span id="roulette-total-bet" class="text-white font-bold">0</span></span>
+                    <button onclick="app.clearBets()" class="text-xs text-red-300 hover:text-white underline">Pulisci</button>
+                </div>
+
+                <button onclick="app.spinRoulette()" id="btn-spin-roulette" class="btn-action w-full py-3 rounded-lg text-slate-900 font-bold text-xl uppercase shadow-lg">
+                    Gira la Ruota
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Navigation Bar (Bottom) -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 w-full bg-slate-900 border-t border-slate-700 p-2 z-50">
+        <div class="flex justify-around items-center max-w-md mx-auto">
+            <button onclick="app.navTo('lobby')" class="flex flex-col items-center gap-1 p-2 text-slate-400 hover:text-amber-400 transition-colors">
+                <i data-lucide="layout-grid" class="w-6 h-6"></i>
+                <span class="text-[10px] uppercase font-bold">Lobby</span>
+            </button>
+            <button onclick="app.navTo('slots')" class="flex flex-col items-center gap-1 p-2 text-slate-400 hover:text-purple-400 transition-colors">
+                <i data-lucide="gem" class="w-6 h-6"></i>
+                <span class="text-[10px] uppercase font-bold">Slots</span>
+            </button>
+            <button onclick="app.navTo('roulette')" class="flex flex-col items-center gap-1 p-2 text-slate-400 hover:text-green-400 transition-colors">
+                <i data-lucide="disc-2" class="w-6 h-6"></i>
+                <span class="text-[10px] uppercase font-bold">Roulette</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-2xl border border-slate-600 opacity-0 transition-opacity duration-300 pointer-events-none z-50 flex items-center gap-2">
+        <span id="toast-icon"></span>
+        <span id="toast-msg" class="font-bold"></span>
+    </div>
+
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        const app = {
+            data: {
+                balance: 1000,
+                username: '',
+                currentScreen: 'welcome',
+                slotBet: 10,
+                isSpinning: false,
+                rouletteChip: 10,
+                rouletteBets: { red: 0, black: 0, zero: 0, specific: { num: -1, amount: 0 } },
+                rouletteTotalBet: 0
+            },
+
+            init() {
+                // Load from local storage
+                const savedData = localStorage.getItem('casino_friends_data');
+                if (savedData) {
+                    const parsed = JSON.parse(savedData);
+                    this.data.balance = parsed.balance;
+                    this.data.username = parsed.username;
+                    if(this.data.username) {
+                        this.startGame();
+                    }
+                }
+                this.updateUI();
+            },
+
+            save() {
+                localStorage.setItem('casino_friends_data', JSON.stringify({
+                    balance: this.data.balance,
+                    username: this.data.username
+                }));
+                this.updateUI();
+            },
+
+            updateUI() {
+                document.getElementById('global-balance').textContent = this.data.balance;
+                document.getElementById('display-name').textContent = this.data.username || 'Ospite';
+                document.getElementById('slot-bet').textContent = this.data.slotBet;
+                document.getElementById('selected-chip-display').textContent = this.data.rouletteChip;
+                document.getElementById('roulette-total-bet').textContent = this.data.rouletteTotalBet;
+
+                // Update Bet Markers
+                this.updateBetMarker('bet-on-red', this.data.rouletteBets.red);
+                this.updateBetMarker('bet-on-black', this.data.rouletteBets.black);
+                this.updateBetMarker('bet-on-0', this.data.rouletteBets.zero);
+                this.updateBetMarker('bet-on-specific', this.data.rouletteBets.specific.amount, 
+                    this.data.rouletteBets.specific.amount > 0 ? `Numero ${this.data.rouletteBets.specific.num}: ${this.data.rouletteBets.specific.amount}` : '');
+            },
+
+            updateBetMarker(id, amount, textOverride) {
+                const el = document.getElementById(id);
+                if (amount > 0) {
+                    el.classList.remove('hidden');
+                    el.textContent = textOverride || amount;
+                    el.parentElement.classList.add('ring-2', 'ring-white');
+                } else {
+                    el.classList.add('hidden');
+                    el.parentElement.classList.remove('ring-2', 'ring-white');
+                }
+            },
+
+            startGame() {
+                const inputName = document.getElementById('username-input').value;
+                if (!this.data.username && !inputName) return alert("Inserisci un nome!");
+                
+                if (!this.data.username) this.data.username = inputName;
+                
+                this.save();
+                this.navTo('lobby');
+                document.getElementById('bottom-nav').classList.remove('hidden');
+            },
+
+            navTo(screenId) {
+                if (this.data.isSpinning) return;
+                
+                // Hide all screens
+                ['welcome', 'lobby', 'slots', 'roulette'].forEach(s => {
+                    document.getElementById(`screen-${s}`).classList.add('hidden');
+                });
+                // Show target
+                document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+                this.data.currentScreen = screenId;
+                window.scrollTo(0,0);
+            },
+
+            showToast(msg, type='info') {
+                const toast = document.getElementById('toast');
+                const tMsg = document.getElementById('toast-msg');
+                const tIcon = document.getElementById('toast-icon');
+                
+                tMsg.textContent = msg;
+                tIcon.innerHTML = type === 'win' ? '🎉' : type === 'error' ? '🚫' : 'ℹ️';
+                toast.classList.remove('opacity-0', 'top-20');
+                toast.classList.add('opacity-100', 'top-24'); // Drop down slightly
+                
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'top-20');
+                    toast.classList.remove('opacity-100', 'top-24');
+                }, 3000);
+            },
+
+            resetBalance() {
+                if(confirm("Sei sicuro? Questo resetterà il tuo punteggio a 1000.")) {
+                    this.data.balance = 1000;
+                    this.save();
+                    this.showToast("Prestito concesso!", 'info');
+                }
+            },
+
+            // --- SLOT MACHINE LOGIC ---
+            adjustBet(game, amount) {
+                if (this.data.isSpinning) return;
+                if (game === 'slots') {
+                    const newBet = this.data.slotBet + amount;
+                    if (newBet >= 10 && newBet <= 500) {
+                        this.data.slotBet = newBet;
+                        this.updateUI();
+                    }
+                }
+            },
+
+            spinSlots() {
+                if (this.data.isSpinning) return;
+                if (this.data.balance < this.data.slotBet) {
+                    this.showToast("Fiches insufficienti!", 'error');
+                    return;
+                }
+
+                this.data.isSpinning = true;
+                this.data.balance -= this.data.slotBet;
+                this.save();
+                
+                document.getElementById('slot-msg').textContent = "...";
+                document.getElementById('btn-spin-slots').disabled = true;
+                document.getElementById('btn-spin-slots').classList.add('opacity-50');
+
+                const symbols = ['🍒', '🍋', '🍇', '🔔', '7️⃣', '💎'];
+                const reels = [document.getElementById('reel-1'), document.getElementById('reel-2'), document.getElementById('reel-3')];
+                
+                let results = [];
+
+                // Spin animation
+                reels.forEach((reel, index) => {
+                    reel.innerHTML = '💨'; // Blur effect char
+                    reel.classList.add('spinning');
+                    
+                    setTimeout(() => {
+                        reel.classList.remove('spinning');
+                        const result = symbols[Math.floor(Math.random() * symbols.length)];
+                        reel.innerHTML = result;
+                        results.push(result);
+                        
+                        // Check win after last reel stops
+                        if (index === 2) {
+                            this.checkSlotWin(results);
+                        }
+                    }, 1000 + (index * 500));
+                });
+            },
+
+            checkSlotWin(results) {
+                let winMultiplier = 0;
+                const [r1, r2, r3] = results;
+
+                // 3 of a kind
+                if (r1 === r2 && r2 === r3) {
+                    if (r1 === '💎') winMultiplier = 50;
+                    else if (r1 === '7️⃣') winMultiplier = 20;
+                    else if (r1 === '🔔') winMultiplier = 10;
+                    else winMultiplier = 5;
+                } 
+                // 2 of a kind
+                else if (r1 === r2 || r2 === r3 || r1 === r3) {
+                    winMultiplier = 2;
+                }
+
+                const winAmount = this.data.slotBet * winMultiplier;
+                
+                setTimeout(() => {
+                    this.data.isSpinning = false;
+                    document.getElementById('btn-spin-slots').disabled = false;
+                    document.getElementById('btn-spin-slots').classList.remove('opacity-50');
+
+                    if (winAmount > 0) {
+                        this.data.balance += winAmount;
+                        document.getElementById('slot-msg').textContent = `VINTO: ${winAmount}`;
+                        document.getElementById('slot-msg').classList.add('text-green-400');
+                        this.showToast(`Hai vinto ${winAmount}!`, 'win');
+                    } else {
+                        document.getElementById('slot-msg').textContent = "Riprova!";
+                        document.getElementById('slot-msg').classList.remove('text-green-400');
+                    }
+                    this.save();
+                }, 500);
+            },
+
+            // --- ROULETTE LOGIC ---
+            setRouletteChip(amount) {
+                this.data.rouletteChip = amount;
+                this.updateUI();
+            },
+
+            placeBet(type, val) {
+                if (this.data.isSpinning) return;
+                
+                const chip = this.data.rouletteChip;
+                if (this.data.balance < chip + this.data.rouletteTotalBet) {
+                    this.showToast("Saldo insufficiente per questa puntata", 'error');
+                    return;
+                }
+
+                if (type === 'color') {
+                    if (val === 'red') this.data.rouletteBets.red += chip;
+                    if (val === 'black') this.data.rouletteBets.black += chip;
+                } else if (type === 'number') {
+                    this.data.rouletteBets.zero += chip;
+                } else if (type === 'specific') {
+                    const numInput = document.getElementById('specific-number');
+                    const num = parseInt(numInput.value);
+                    if (isNaN(num) || num < 0 || num > 36) {
+                        this.showToast("Scegli un numero 0-36", 'error');
+                        return;
+                    }
+                    // Simple logic: only one specific number bet at a time for simplicity in this version
+                    this.data.rouletteBets.specific.num = num;
+                    this.data.rouletteBets.specific.amount += chip;
+                }
+
+                this.data.rouletteTotalBet += chip;
+                this.updateUI();
+            },
+
+            clearBets() {
+                if (this.data.isSpinning) return;
+                this.data.rouletteBets = { red: 0, black: 0, zero: 0, specific: { num: -1, amount: 0 } };
+                this.data.rouletteTotalBet = 0;
+                this.updateUI();
+            },
+
+            spinRoulette() {
+                if (this.data.isSpinning) return;
+                if (this.data.rouletteTotalBet === 0) {
+                    this.showToast("Fai almeno una puntata!", 'error');
+                    return;
+                }
+                
+                // Deduct balance immediately
+                this.data.balance -= this.data.rouletteTotalBet;
+                this.save();
+
+                this.data.isSpinning = true;
+                const wheel = document.getElementById('roulette-wheel');
+                const resultDisplay = document.getElementById('roulette-result');
+                
+                resultDisplay.textContent = "La ruota gira...";
+                
+                // Random outcome 0-36
+                const outcome = Math.floor(Math.random() * 37);
+                
+                // Calculate degrees. A full circle is 360. 37 pockets. Each pocket is ~9.72 degrees.
+                // We add lots of full spins (360 * 5) + random offset within pocket
+                const pocketSize = 360 / 37;
+                // Roulette order logic is complex, for visual simplified spinning we just rotate a lot
+                // Note: The visual wheel is purely CSS gradient, it doesn't match real numbers perfectly visually 
+                // but creates the effect. We just spin it fast.
+                const randomSpin = 1800 + Math.floor(Math.random() * 360); 
+                
+                wheel.style.transition = "transform 3s cubic-bezier(0.1, 0.7, 0.1, 1)";
+                wheel.style.transform = `rotate(${randomSpin}deg)`;
+
+                setTimeout(() => {
+                    wheel.style.transition = "none";
+                    wheel.style.transform = `rotate(${randomSpin % 360}deg)`;
+                    
+                    this.resolveRoulette(outcome);
+                }, 3000);
+            },
+
+            resolveRoulette(outcome) {
+                const resultDisplay = document.getElementById('roulette-result');
+                let color = 'green';
+                
+                // Determine color (Standard Roulette Rules simplified)
+                const reds = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+                if (outcome === 0) color = 'green';
+                else if (reds.includes(outcome)) color = 'red';
+                else color = 'black';
+
+                resultDisplay.textContent = `RISULTATO: ${outcome} (${color === 'red' ? 'ROSSO' : color === 'black' ? 'NERO' : 'ZERO'})`;
+                
+                let winnings = 0;
+
+                // Check Bets
+                if (color === 'red' && this.data.rouletteBets.red > 0) winnings += this.data.rouletteBets.red * 2;
+                if (color === 'black' && this.data.rouletteBets.black > 0) winnings += this.data.rouletteBets.black * 2;
+                if (outcome === 0 && this.data.rouletteBets.zero > 0) winnings += this.data.rouletteBets.zero * 36;
+                if (this.data.rouletteBets.specific.num === outcome) winnings += this.data.rouletteBets.specific.amount * 36;
+
+                if (winnings > 0) {
+                    this.data.balance += winnings;
+                    this.showToast(`Hai vinto ${winnings}!`, 'win');
+                } else {
+                    this.showToast(`Nessuna vincita`, 'info');
+                }
+
+                // Reset logic
+                this.data.isSpinning = false;
+                // Keep bets on table? Usually casinos do, but let's clear for cleaner UI on mobile
+                this.clearBets(); 
+                this.save();
+            }
+        };
+
+        // Start
+        app.init();
+    </script>
+</body>
+</html>
